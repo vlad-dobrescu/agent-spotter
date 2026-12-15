@@ -19,6 +19,7 @@ public final class TapCapture: @unchecked Sendable {
         var lastEventT: Int64 = 0
         var droppedSince: Int64?
         var secureSince: Int64?
+        var stopping = false
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
@@ -71,6 +72,8 @@ public final class TapCapture: @unchecked Sendable {
     }
 
     public func stop() {
+        // Our own disable below makes the OS report "tap disabled"; it must not be treated as a gap.
+        state.withLock { $0.stopping = true }
         if let port { CGEvent.tapEnable(tap: port, enable: false) }
         if let runLoop { CFRunLoopStop(runLoop) }
         closeSecureGap()
@@ -96,6 +99,7 @@ public final class TapCapture: @unchecked Sendable {
 
     fileprivate func handle(type: CGEventType, event: CGEvent) {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
+            if state.withLock({ $0.stopping }) { return }
             if let port { CGEvent.tapEnable(tap: port, enable: true) }
             let now = Self.nowMs()
             state.withLock { s in
