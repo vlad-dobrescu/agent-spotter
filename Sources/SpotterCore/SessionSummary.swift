@@ -61,19 +61,23 @@ public struct SummaryBuilder: Sendable {
 
     public mutating func add(_ e: EventRecord) {
         if total == 0 && startT == 0 { startT = e.t }
-        endT = max(endT, e.t)
+        if e.t > endT { endT = e.t }
         total += 1
-        switch Classifier.classify(e, app: apps[e.pid], gaps: gaps) {
+        // Fast path: no gaps and hardware-consistent (the common case for human input).
+        if e.pid == 0 && gaps.isEmpty {
+            hardware += 1
+            return
+        }
+        switch Classifier.classify(e, app: nil, gaps: gaps) {
         case .hardwareConsistent: hardware += 1
         case .unknown: unknown += 1
         case .syntheticAttributed, .syntheticUnattributed:
-            var a = perSource[e.pid, default: Acc()]
-            a.count += 1
-            a.typeCounts[e.type, default: 0] += 1
-            a.firstT = min(a.firstT, e.t)
-            a.lastT = max(a.lastT, e.t)
-            a.targets[e.tgtPid, default: 0] += 1
-            perSource[e.pid] = a
+            // Mutate in place: copying the accumulator per event would allocate.
+            perSource[e.pid, default: Acc()].count += 1
+            perSource[e.pid]!.typeCounts[e.type, default: 0] += 1
+            if e.t < perSource[e.pid]!.firstT { perSource[e.pid]!.firstT = e.t }
+            if e.t > perSource[e.pid]!.lastT { perSource[e.pid]!.lastT = e.t }
+            perSource[e.pid]!.targets[e.tgtPid, default: 0] += 1
         }
     }
 
