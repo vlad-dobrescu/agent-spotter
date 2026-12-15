@@ -30,6 +30,13 @@ public enum CollectionManifest {
         "code-signing team id",
     ]
 
+    /// What `spotter env` reads. Only matches against the rule list are reported.
+    public static let environmentScan: [String] = [
+        "running process list (read in memory to match known apps; only matches are reported)",
+        "event taps registered by other processes", "attached input devices (vendor, product, transport)",
+        "installed system extensions (names and bundle IDs)", "whether this Mac is a virtual machine",
+    ]
+
     /// Things this tool never collects.
     public static let neverCollected: [String] = [
         "keycodes or characters typed", "screen contents", "clipboard", "network traffic",
@@ -41,6 +48,8 @@ public enum CollectionManifest {
         for f in fields { out += "  \(f.name): \(f.description)\n" }
         out += "For processes that post events (non-zero source PID) and their targets it also resolves: "
         out += processFields.joined(separator: ", ") + ".\n"
+        out +=
+            "The environment scan (`spotter env`) reads: " + environmentScan.joined(separator: "; ") + ".\n"
         out += "Never collected: " + neverCollected.joined(separator: "; ") + ".\n"
         return out
     }
