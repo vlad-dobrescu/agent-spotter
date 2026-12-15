@@ -116,7 +116,8 @@ public final class TapCapture: @unchecked Sendable {
             flags: event.flags.rawValue, x: Int(loc.x), y: Int(loc.y),
             kbType: isKey ? f(.keyboardEventKeyboardType) : nil,
             dx: type == .mouseMoved ? f(.mouseEventDeltaX) : nil,
-            dy: type == .mouseMoved ? f(.mouseEventDeltaY) : nil)
+            dy: type == .mouseMoved ? f(.mouseEventDeltaY) : nil, ts: Int64(event.timestamp),
+            autorepeat: (type == .keyDown || type == .keyUp) ? f(.keyboardEventAutorepeat) != 0 : nil)
         state.withLock { s in
             s.lastEventT = now
             if s.events.count >= capacity {
