@@ -147,6 +147,20 @@ case "rewrite":
         }
     }
     RunLoop.current.add(timer, forMode: .common)
+    if args.contains("--burst") {
+        // After a pause, type F13 about 40 times at ~20 ms intervals with ~10 ms holds: a software
+        // typing signature that shows up as a behavioral flag on the (rewritten) PID 0 stream.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 2.0) {
+            for _ in 0..<40 {
+                for down in [true, false] {
+                    CGEvent(keyboardEventSource: source("hid"), virtualKey: 105, keyDown: down)?
+                        .post(tap: .cghidEventTap)
+                    usleep(down ? 10_000 : 10_000)
+                }
+                sent += 2
+            }
+        }
+    }
     RunLoop.current.run(until: Date().addingTimeInterval(seconds))
     print("{\"sent\":\(sent),\"rewriterPid\":\(me)}")
 case "secure":

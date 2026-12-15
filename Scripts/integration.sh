@@ -29,7 +29,7 @@ s osascript --label "osascript"
 s secure --label "secure-input"
 
 # Active-tap rewriter: `run` is blind to it (events look like hardware), `env` must report the tap.
-$B/spotter-synth rewrite --seconds 8 --label "rewrite" >> $OUT/synth.log &
+$B/spotter-synth rewrite --seconds 8 --burst --label "rewrite" >> $OUT/synth.log &
 RW=$!
 sleep 3
 $B/spotter env --json $OUT/env.json > $OUT/env.out

@@ -33,6 +33,10 @@ for s in synth:
         sent = next((json.loads(l)["sent"] for l in open(sys.argv[1]) if '"sent"' in l and '"rewriterPid"' in l), None)
         seen = by_pid.get(pid, {}).get("count", 0)
         check(sent is not None and seen < sent * 0.5, f"{label}: events mostly look like hardware (sent={sent}, still attributed={seen}), the documented blind spot")
+        flags = [b for b in summary.get("behavior", []) if b["stream"] == "hardware-consistent"]
+        check(any(b["id"] == "behavior.key.fast-run" for b in flags),
+              f"{label}: behavioral backup flags the rewritten PID 0 stream (fast typing run)")
+        check(all(b["strength"] != "strong" for b in flags), f"{label}: behavioral flags stay below strong")
         continue
     src = by_pid.get(pid)
     check(src is not None, f"{label}: source found")
