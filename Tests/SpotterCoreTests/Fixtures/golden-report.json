@@ -1,0 +1,245 @@
+{
+  "capture_gaps" : [
+    {
+      "duration_ms" : 1250,
+      "ended_at" : "2026-12-15T12:13:21.250Z",
+      "note" : "Capture was impaired in this period. Absence of events here is NOT evidence of human input.",
+      "reason" : "secure-input",
+      "scope" : "keyboard",
+      "started_at" : "2026-12-15T12:13:20.000Z"
+    }
+  ],
+  "collection_manifest" : {
+    "environment_scan" : [
+      "running process list (read in memory to match known apps; only matches are reported)",
+      "event taps registered by other processes",
+      "attached input devices (vendor, product, transport)",
+      "installed system extensions (names and bundle IDs)",
+      "whether this Mac is a virtual machine"
+    ],
+    "event_fields" : [
+      {
+        "description" : "Wall-clock time of the event (ms since epoch)",
+        "name" : "t"
+      },
+      {
+        "description" : "Event-tap point that observed the event",
+        "name" : "tap"
+      },
+      {
+        "description" : "Event type code (mouse move, click, key down/up, scroll); not which key",
+        "name" : "type"
+      },
+      {
+        "description" : "Source process ID of the event (0 = hardware)",
+        "name" : "pid"
+      },
+      {
+        "description" : "Event source state ID (context only)",
+        "name" : "state"
+      },
+      {
+        "description" : "Event source user data (context only)",
+        "name" : "ud"
+      },
+      {
+        "description" : "Target process ID of the event",
+        "name" : "tgtPid"
+      },
+      {
+        "description" : "Modifier-flag bitmask (shift/ctrl/opt/cmd state)",
+        "name" : "flags"
+      },
+      {
+        "description" : "Cursor X position",
+        "name" : "x"
+      },
+      {
+        "description" : "Cursor Y position",
+        "name" : "y"
+      },
+      {
+        "description" : "Keyboard hardware type code (not which key)",
+        "name" : "kbType"
+      },
+      {
+        "description" : "Mouse horizontal delta (mouse-move events)",
+        "name" : "dx"
+      },
+      {
+        "description" : "Mouse vertical delta (mouse-move events)",
+        "name" : "dy"
+      },
+      {
+        "description" : "OS event timestamp (ns), used only for timing statistics",
+        "name" : "ts"
+      },
+      {
+        "description" : "Whether a key event is an auto-repeat from holding a key (not which key)",
+        "name" : "autorepeat"
+      }
+    ],
+    "never_collected" : [
+      "keycodes or characters typed",
+      "screen contents",
+      "clipboard",
+      "network traffic",
+      "window titles or document contents"
+    ],
+    "process_fields" : [
+      "pid",
+      "parent pid",
+      "executable path",
+      "enclosing .app path",
+      "bundle id",
+      "app name",
+      "code-signing team id"
+    ],
+    "timing_policy" : "Timing statistics are computed on the fly from event timestamps; raw intervals are never stored, and a report contains counts only for a flag that fired (nothing at all when nothing fired)."
+  },
+  "integrity" : {
+    "algorithm" : "sha256",
+    "hash" : "60159bf7d6fc99be6762abe79482a02822722c9ac18774d7872271d69db964b2"
+  },
+  "limitations" : [
+    "This report is evidence, not a verdict. Every signal lists benign causes; interpretation is up to the reader.",
+    "Another app's Accessibility or Screen Recording grant cannot be read without Full Disk Access, so a running agent app is reported without knowing whether it was granted control.",
+    "Accessibility-API actions generate no input events, so they cannot be seen by the event tap.",
+    "Input from a second machine through a hardware USB emulator is not detectable in software.",
+    "Matching uses a built-in list of known apps; unknown or renamed tools are not recognised.",
+    "An active event tap or virtual driver can make injected input look like hardware input.",
+    "1 capture gap(s) occurred; see capture_gaps.",
+    "Source attribution relies on the event source process ID. An active event tap or virtual input driver can make injected input look like hardware input."
+  ],
+  "ruleset_version" : 2,
+  "schema_version" : "1",
+  "session" : {
+    "arch" : "arm64",
+    "consent_at" : "2026-12-11T14:40:00.000Z",
+    "duration_ms" : 200000,
+    "ended_at" : "2026-12-15T12:15:00.000Z",
+    "events" : {
+      "hardware_consistent" : 0,
+      "other_processes" : 79,
+      "total" : 79,
+      "unknown" : 0
+    },
+    "hardware_class" : "MacBookPro",
+    "os" : "macOS 99.0",
+    "started_at" : "2026-12-15T12:11:40.000Z"
+  },
+  "signals" : [
+    {
+      "attributed_app" : {
+        "bundle_id" : "com.anthropic.claudefordesktop",
+        "is_relay_tool" : false,
+        "name" : "Claude",
+        "parent_pid" : 40528,
+        "path" : "/Applications/Claude.app",
+        "pid" : 44568,
+        "team_id" : "Q6L2SF6YDW"
+      },
+      "category" : "source-attribution",
+      "evidence" : {
+        "count_key_down" : 37,
+        "count_key_up" : 37,
+        "count_left_down" : 2,
+        "count_left_up" : 2,
+        "count_mouse_move" : 1,
+        "events" : 79,
+        "first_seen_offset_ms" : 51721,
+        "source_pid" : 44568,
+        "span_ms" : 1130,
+        "targets" : "TextEdit x79"
+      },
+      "explanation" : "A non-zero source process ID means another process posted these events instead of hardware. Writing the field cannot fake it, but an active event tap can hide it (see environment signals).",
+      "id" : "source.synthetic-attributed",
+      "known_benign_causes" : [
+        "Accessibility and assistive technology",
+        "Input methods and dictation",
+        "Remote desktop, KVM and Universal Control",
+        "Automation the user started on purpose"
+      ],
+      "observation" : "Claude posted 79 input events (non-zero source process ID)",
+      "strength" : "strong"
+    },
+    {
+      "category" : "environment",
+      "evidence" : {
+        "bundleId" : "com.anthropic.claudefordesktop",
+        "matchedBy" : "bundle-id",
+        "observed_at" : "start and end",
+        "path" : "/Applications/Claude.app/Contents/MacOS/Claude",
+        "pids" : "50",
+        "processes" : "1",
+        "ruleVerified" : "yes",
+        "teamId" : "Q6L2SF6YDW"
+      },
+      "explanation" : "This app can operate the computer (mouse, keyboard, screen) when granted permissions and given a task. Running is not use.",
+      "id" : "env.app.claude-desktop",
+      "known_benign_causes" : [
+        "Normal chat use; computer use is only active when a task is running"
+      ],
+      "observation" : "Claude desktop app (computer use) is running",
+      "strength" : "moderate"
+    },
+    {
+      "category" : "behavioral",
+      "evidence" : {
+        "intervalBelowMs" : 35,
+        "longestRun" : 23,
+        "stream" : "pid 44568"
+      },
+      "explanation" : "Consecutive key presses (auto-repeat excluded) arrived closer together than fast human typing allows.",
+      "id" : "behavior.key.fast-run",
+      "known_benign_causes" : [
+        "Keyboard firmware macros (QMK/ZMK)",
+        "Barcode scanners and card readers (they type as a keyboard)",
+        "Text expanders and clipboard managers",
+        "Stenography keyboards",
+        "Accessibility and dictation tools"
+      ],
+      "observation" : "Sustained run of keystrokes faster than a person types",
+      "strength" : "moderate"
+    },
+    {
+      "category" : "behavioral",
+      "evidence" : {
+        "holdBelowMs" : 25,
+        "longestRun" : 37,
+        "stream" : "pid 44568"
+      },
+      "explanation" : "Human keypresses are held for tens of milliseconds; software often releases immediately.",
+      "id" : "behavior.key.short-hold",
+      "known_benign_causes" : [
+        "Keyboard firmware macros (QMK/ZMK)",
+        "Barcode scanners and card readers (they type as a keyboard)",
+        "Text expanders and clipboard managers",
+        "Stenography keyboards",
+        "Accessibility and dictation tools"
+      ],
+      "observation" : "Sustained run of keys released almost instantly after being pressed",
+      "strength" : "weak"
+    },
+    {
+      "category" : "behavioral",
+      "evidence" : {
+        "keysInWindow" : 37,
+        "stream" : "pid 44568",
+        "windowMs" : 1000
+      },
+      "explanation" : "More key presses in one second than typical sustained human typing.",
+      "id" : "behavior.key.burst-rate",
+      "known_benign_causes" : [
+        "Keyboard firmware macros (QMK/ZMK)",
+        "Barcode scanners and card readers (they type as a keyboard)",
+        "Text expanders and clipboard managers",
+        "Stenography keyboards",
+        "Accessibility and dictation tools"
+      ],
+      "observation" : "Key-press rate above what people sustain",
+      "strength" : "weak"
+    }
+  ],
+  "tool_version" : "test"
+}

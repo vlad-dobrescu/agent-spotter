@@ -9,6 +9,9 @@
 - Report environment hints (agent apps, remote-control apps, VMs, virtual input drivers).
 - Output **evidence, not verdicts**.
 
+## Report
+`spotter run --report out.json --markdown out.md` writes a versioned evidence report. Format and schema: [`schemas/`](schemas/README.md).
+
 ## Privacy
 It never records which keys you press. Run `spotter --manifest` for the exact list of fields collected.
 
