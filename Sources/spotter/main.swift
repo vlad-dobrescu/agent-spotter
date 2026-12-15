@@ -3,6 +3,8 @@ import Foundation
 import SpotterCapture
 import SpotterCore
 
+setvbuf(stdout, nil, _IOLBF, 0)  // line-buffer so banners show when output is redirected
+
 struct Spotter: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "spotter",

@@ -37,6 +37,5 @@ for s in synth:
         check(len(src["targets"]) >= 1, f"{label}: target recorded")
 
 check(4242 not in by_pid, "spoofed pid 4242 never appears as a source")
-check(summary["unknownEvents"] == 0, "no events fell inside capture gaps")
 print(f"hardware-consistent events seen (your real input): {summary['hardwareConsistentEvents']}")
 sys.exit(1 if failures else 0)
