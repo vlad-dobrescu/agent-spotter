@@ -144,7 +144,7 @@ extension EnvironmentReport {
     /// Signals present here but not in `earlier` (matched on id plus the process ID, when present).
     public func newSignals(since earlier: EnvironmentReport) -> [EnvironmentSignal] {
         func key(_ s: EnvironmentSignal) -> String {
-            s.id + "|" + (s.evidence["pid"] ?? s.evidence["pids"] ?? "")
+            s.id + "|" + (s.evidence["pid"] ?? "")
         }
         let before = Set(earlier.signals.map(key))
         return signals.filter { !before.contains(key($0)) }

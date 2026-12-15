@@ -23,7 +23,7 @@ public struct ReportContext: Sendable {
 }
 
 public enum ToolInfo {
-    public static let version = "0.0.1-dev"
+    public static let version = "0.1.0"
 }
 
 extension EvidenceReport {
@@ -130,7 +130,7 @@ extension EvidenceReport {
 
     private static func environmentSignals(start: EnvironmentReport, end: EnvironmentReport) -> [Signal] {
         func key(_ s: EnvironmentSignal) -> String {
-            s.id + "|" + (s.evidence["pid"] ?? s.evidence["pids"] ?? "")
+            s.id + "|" + (s.evidence["pid"] ?? "")
         }
         let atStart = Set(start.signals.map(key))
         let atEnd = Set(end.signals.map(key))

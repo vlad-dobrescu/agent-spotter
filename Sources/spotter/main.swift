@@ -9,7 +9,7 @@ struct Spotter: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "spotter",
         abstract: "Detect when an AI agent, not a human, is controlling the mouse and keyboard.",
-        version: "0.0.1-dev",
+        version: ToolInfo.version,
         subcommands: [Run.self, Report.self, Env.self, Doctor.self, Replay.self]
     )
 

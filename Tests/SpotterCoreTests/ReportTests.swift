@@ -154,3 +154,22 @@ private func sampleSession() throws -> SessionReport {
         #expect(md.contains("Evidence, not a verdict"))
     }
 }
+
+@Suite struct EnvironmentMergeTests {
+    @Test func helperProcessChurnDoesNotDuplicateAppSignals() throws {
+        func scan(_ pids: [Int64]) -> EnvironmentReport {
+            let procs = pids.map {
+                ProcessEntry(
+                    pid: $0, path: "/Applications/Claude.app/Contents/MacOS/Claude",
+                    bundleId: "com.anthropic.claudefordesktop")
+            }
+            return EnvironmentAnalyzer.analyze(
+                EnvironmentSnapshot(ownPid: 1, processes: procs), rules: RuleSet.builtIn())
+        }
+        let session = SessionReport(
+            summary: SummaryBuilder(startT: 1000).build(endT: 2000), environmentAtStart: scan([10, 11]),
+            environmentAtEnd: scan([10, 12, 13]))
+        let r = try EvidenceReport.build(from: session, context: context)
+        #expect(r.signals.filter { $0.id == "env.app.claude-desktop" }.count == 1)
+    }
+}
