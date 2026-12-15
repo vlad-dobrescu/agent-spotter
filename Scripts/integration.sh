@@ -10,7 +10,7 @@ OUT=.build/integration
 rm -rf $OUT && mkdir -p $OUT
 : > $OUT/synth.log
 
-$B/spotter run --consent --duration 70 --json $OUT/summary.json --raw $OUT/raw.jsonl > $OUT/spotter.out 2>&1 &
+$B/spotter run --consent --duration 70 --json $OUT/summary.json --report $OUT/report.json --markdown $OUT/report.md --raw $OUT/raw.jsonl > $OUT/spotter.out 2>&1 &
 SP=$!
 sleep 2
 
@@ -36,4 +36,5 @@ $B/spotter env --json $OUT/env.json > $OUT/env.out
 wait $RW
 
 wait $SP || true
+$B/spotter report $OUT/report.json > /dev/null && echo "PASS evidence report verifies and renders"
 python3 Scripts/check_integration.py $OUT/synth.log $OUT/summary.json $OUT/env.json

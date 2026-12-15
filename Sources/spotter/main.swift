@@ -35,8 +35,14 @@ struct Run: ParsableCommand {
     @Option(help: "Stop after this many seconds (default: run until Ctrl-C).")
     var duration: Double?
 
-    @Option(help: "Also write the session summary as JSON to this path.")
+    @Option(help: "Debug: write the raw session summary (unstable internal format) to this path.")
     var json: String?
+
+    @Option(help: "Write the versioned evidence report (JSON, schema v1) to this path.")
+    var report: String?
+
+    @Option(help: "Write the evidence report as Markdown to this path.")
+    var markdown: String?
 
     @Option(help: "Opt in to raw event export (JSONL, no keycodes) to this path.")
     var raw: String?
@@ -61,6 +67,7 @@ struct Run: ParsableCommand {
                 return
             }
         }
+        let consentAt = Int64(Date().timeIntervalSince1970 * 1000)
         let rules = RuleSet.builtIn()
         func scan() -> EnvironmentReport {
             EnvironmentAnalyzer.analyze(EnvironmentProbe.snapshot(rules: rules), rules: rules)
@@ -78,6 +85,19 @@ struct Run: ParsableCommand {
             if let json, let data = try? report.jsonData() {
                 try? data.write(to: URL(fileURLWithPath: json))
             }
+            if self.report != nil || markdown != nil {
+                let ctx = HostInfo.context(rulesetVersion: rules.version, consentAtMs: consentAt)
+                if let evidence = try? EvidenceReport.build(from: report, context: ctx) {
+                    if let path = self.report, let data = try? evidence.jsonData() {
+                        try? data.write(to: URL(fileURLWithPath: path))
+                    }
+                    if let path = markdown {
+                        try? Data(evidence.markdown.utf8).write(to: URL(fileURLWithPath: path))
+                    }
+                } else {
+                    print("could not build the evidence report")
+                }
+            }
             Darwin.exit(0)
         }
         signal(SIGINT, SIG_IGN)
@@ -92,8 +112,25 @@ struct Run: ParsableCommand {
 }
 
 struct Report: ParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Write the evidence report for a session.")
-    func run() throws { throw ValidationError("not implemented yet") }
+    static let configuration = CommandConfiguration(
+        abstract: "Verify and render a saved evidence report (JSON from `spotter run --report`).")
+
+    @Argument(help: "Path to an evidence report JSON file.") var path: String
+
+    @Option(help: "Output format: markdown or json.") var format = "markdown"
+
+    func run() throws {
+        let report = try EvidenceReport.decode(Data(contentsOf: URL(fileURLWithPath: path)))
+        guard report.verifyIntegrity() else {
+            throw ValidationError("integrity check failed: the file was modified or is not a valid report")
+        }
+        if format == "json" {
+            FileHandle.standardOutput.write(try report.jsonData())
+            print()
+        } else {
+            print(report.markdown, terminator: "")
+        }
+    }
 }
 
 struct Env: ParsableCommand {
