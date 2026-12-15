@@ -62,6 +62,16 @@ public struct RuleSet: Codable, Equatable, Sendable {
     public var apps: [AppRule]
     public var virtualHid: VirtualHIDRules
     public var taps: TapRules
+    public var behavior: BehaviorRules
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        version = try c.decode(Int.self, forKey: .version)
+        apps = try c.decode([AppRule].self, forKey: .apps)
+        virtualHid = try c.decode(VirtualHIDRules.self, forKey: .virtualHid)
+        taps = try c.decode(TapRules.self, forKey: .taps)
+        behavior = try c.decodeIfPresent(BehaviorRules.self, forKey: .behavior) ?? .default
+    }
 
     public static func load(from data: Data) throws -> RuleSet {
         try JSONDecoder().decode(RuleSet.self, from: data)

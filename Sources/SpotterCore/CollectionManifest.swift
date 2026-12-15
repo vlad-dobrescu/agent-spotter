@@ -22,6 +22,10 @@ public enum CollectionManifest {
         .init(name: "kbType", description: "Keyboard hardware type code (not which key)"),
         .init(name: "dx", description: "Mouse horizontal delta (mouse-move events)"),
         .init(name: "dy", description: "Mouse vertical delta (mouse-move events)"),
+        .init(name: "ts", description: "OS event timestamp (ns), used only for timing statistics"),
+        .init(
+            name: "autorepeat",
+            description: "Whether a key event is an auto-repeat from holding a key (not which key)"),
     ]
 
     /// Per-process fields resolved for NON-hardware source PIDs and their targets (not per event).
@@ -37,6 +41,10 @@ public enum CollectionManifest {
         "installed system extensions (names and bundle IDs)", "whether this Mac is a virtual machine",
     ]
 
+    /// How timing is used. Timing statistics are keystroke dynamics, so they are handled conservatively.
+    public static let timingPolicy =
+        "Timing statistics are computed on the fly from event timestamps; raw intervals are never stored, and a report contains counts only for a flag that fired (nothing at all when nothing fired)."
+
     /// Things this tool never collects.
     public static let neverCollected: [String] = [
         "keycodes or characters typed", "screen contents", "clipboard", "network traffic",
@@ -50,6 +58,7 @@ public enum CollectionManifest {
         out += processFields.joined(separator: ", ") + ".\n"
         out +=
             "The environment scan (`spotter env`) reads: " + environmentScan.joined(separator: "; ") + ".\n"
+        out += timingPolicy + "\n"
         out += "Never collected: " + neverCollected.joined(separator: "; ") + ".\n"
         return out
     }

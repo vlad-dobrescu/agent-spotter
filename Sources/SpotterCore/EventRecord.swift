@@ -29,11 +29,16 @@ public struct EventRecord: Codable, Equatable, Sendable {
     /// Mouse delta. Mouse-move events only.
     public var dx: Int64?
     public var dy: Int64?
+    /// OS event timestamp in nanoseconds (monotonic). Used only for timing statistics.
+    public var ts: Int64?
+    /// True when a key event is an auto-repeat from holding a key down. Key events only.
+    public var autorepeat: Bool?
 
     public init(
         t: Int64, tap: String, type: Int, pid: Int64, state: Int64, ud: Int64,
         tgtPid: Int64, flags: UInt64, x: Int, y: Int,
-        kbType: Int64? = nil, dx: Int64? = nil, dy: Int64? = nil
+        kbType: Int64? = nil, dx: Int64? = nil, dy: Int64? = nil, ts: Int64? = nil,
+        autorepeat: Bool? = nil
     ) {
         self.t = t
         self.tap = tap
@@ -48,5 +53,7 @@ public struct EventRecord: Codable, Equatable, Sendable {
         self.kbType = kbType
         self.dx = dx
         self.dy = dy
+        self.ts = ts
+        self.autorepeat = autorepeat
     }
 }

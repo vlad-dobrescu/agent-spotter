@@ -3,7 +3,7 @@
 enum DefaultRules {
     static let json = #"""
         {
-          "version": 1,
+          "version": 2,
           "apps": [
             {
               "id": "claude-desktop", "name": "Claude desktop app (computer use)", "category": "ai-agent",

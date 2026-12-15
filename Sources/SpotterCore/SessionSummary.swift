@@ -29,6 +29,23 @@ public struct SessionSummary: Codable, Equatable, Sendable {
     public var unknownEvents: Int
     public var sources: [SourceSummary]
     public var gaps: [CaptureGap]
+    /// Behavioral findings per stream. Empty when nothing crossed a threshold. Never alters classification.
+    public var behavior: [BehavioralSignal]
+
+    public init(
+        startT: Int64, endT: Int64, totalEvents: Int, hardwareConsistentEvents: Int, syntheticEvents: Int,
+        unknownEvents: Int, sources: [SourceSummary], gaps: [CaptureGap], behavior: [BehavioralSignal] = []
+    ) {
+        self.startT = startT
+        self.endT = endT
+        self.totalEvents = totalEvents
+        self.hardwareConsistentEvents = hardwareConsistentEvents
+        self.syntheticEvents = syntheticEvents
+        self.unknownEvents = unknownEvents
+        self.sources = sources
+        self.gaps = gaps
+        self.behavior = behavior
+    }
 }
 
 /// Folds events into a `SessionSummary` without retaining them (aggregation is the default).
@@ -49,8 +66,11 @@ public struct SummaryBuilder: Sendable {
     private var perSource: [Int64: Acc] = [:]
     private var apps: [Int64: SourceApp] = [:]
     private var gaps: [CaptureGap] = []
+    private var behaviorRules: BehaviorRules
+    private var streams: [Int64: BehaviorAccumulator] = [:]
 
-    public init(startT: Int64 = 0) {
+    public init(startT: Int64 = 0, behavior: BehaviorRules = .default) {
+        self.behaviorRules = behavior
         self.startT = startT
         self.endT = startT
     }
@@ -63,6 +83,7 @@ public struct SummaryBuilder: Sendable {
         if total == 0 && startT == 0 { startT = e.t }
         if e.t > endT { endT = e.t }
         total += 1
+        streams[e.pid, default: BehaviorAccumulator()].add(e, rules: behaviorRules)
         // Fast path: no gaps and hardware-consistent (the common case for human input).
         if e.pid == 0 && gaps.isEmpty {
             hardware += 1
@@ -78,6 +99,13 @@ public struct SummaryBuilder: Sendable {
             if e.t < perSource[e.pid]!.firstT { perSource[e.pid]!.firstT = e.t }
             if e.t > perSource[e.pid]!.lastT { perSource[e.pid]!.lastT = e.t }
             perSource[e.pid]!.targets[e.tgtPid, default: 0] += 1
+        }
+    }
+
+    private func behaviorSignals() -> [BehavioralSignal] {
+        streams.keys.sorted().flatMap { pid -> [BehavioralSignal] in
+            let label = pid == 0 ? "hardware-consistent" : "pid \(pid)"
+            return BehaviorAnalyzer.signals(streams[pid]!, stream: label, rules: behaviorRules)
         }
     }
 
@@ -98,7 +126,7 @@ public struct SummaryBuilder: Sendable {
         return SessionSummary(
             startT: startT, endT: endT ?? self.endT, totalEvents: total,
             hardwareConsistentEvents: hardware, syntheticEvents: sources.reduce(0) { $0 + $1.count },
-            unknownEvents: unknown, sources: sources, gaps: gaps)
+            unknownEvents: unknown, sources: sources, gaps: gaps, behavior: behaviorSignals())
     }
 }
 
@@ -126,6 +154,17 @@ extension SessionSummary {
                 separator: ", ")
             out += "  events: \(types)\n"
             for t in s.targets { out += "  into: \(t.name ?? "pid \(t.pid)") x\(t.count)\n" }
+        }
+        if behavior.isEmpty {
+            out += "\nBehavioral flags: none.\n"
+        } else {
+            out +=
+                "\nBehavioral flags (supporting evidence only; they do not change the source classification):\n"
+            for b in behavior {
+                let ev = b.evidence.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(
+                    separator: ", ")
+                out += "  [\(b.strength.rawValue)] \(b.stream): \(b.observation) (\(ev))\n"
+            }
         }
         if !gaps.isEmpty {
             out += "\nCapture gaps (absence of events in these periods is NOT evidence of human input):\n"
