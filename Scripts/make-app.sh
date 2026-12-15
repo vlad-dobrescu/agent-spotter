@@ -6,7 +6,10 @@ set -e
 cd "$(dirname "$0")/.."
 BUNDLE_ID="io.github.vlad-dobrescu.agent-spotter"   # changing this orphans every user's permission grant
 APP=.build/agent-spotter.app
-IDENTITY="${SIGN_IDENTITY:--}"
+# Identity: $SIGN_IDENTITY, else the local "agent-spotter dev" cert if it exists, else ad-hoc.
+if [[ -n "$SIGN_IDENTITY" ]]; then IDENTITY="$SIGN_IDENTITY"
+elif security find-identity -p codesigning 2>/dev/null | grep -q '"agent-spotter dev"'; then IDENTITY="agent-spotter dev"
+else IDENTITY="-"; fi
 
 swift build -c release --product SpotterMenuBar >/dev/null
 rm -rf "$APP"

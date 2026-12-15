@@ -17,10 +17,9 @@ CN = $NAME
 keyUsage = critical, digitalSignature
 extendedKeyUsage = critical, codeSigning
 CNF
-openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -config "$DIR/cert.cnf" -keyout "$DIR/key.pem" -out "$DIR/cert.pem" 2>/dev/null
-PASS=$(openssl rand -hex 12)
-openssl pkcs12 -export -inkey "$DIR/key.pem" -in "$DIR/cert.pem" -name "$NAME" -out "$DIR/id.p12" -passout "pass:$PASS"
+/usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -config "$DIR/cert.cnf" -keyout "$DIR/key.pem" -out "$DIR/cert.pem" 2>/dev/null
+PASS=$(/usr/bin/openssl rand -hex 12)
+/usr/bin/openssl pkcs12 -export -inkey "$DIR/key.pem" -in "$DIR/cert.pem" -name "$NAME" -out "$DIR/id.p12" -passout "pass:$PASS"
 security import "$DIR/id.p12" -k ~/Library/Keychains/login.keychain-db -P "$PASS" -T /usr/bin/codesign
-echo "Imported. If codesign says the identity is not trusted, trust it for code signing (asks for your password):"
-echo "  security add-trusted-cert -r trustRoot -p codeSign -k ~/Library/Keychains/login.keychain-db <(cert exported from Keychain Access)"
-echo "Then: SIGN_IDENTITY=\"$NAME\" Scripts/make-app.sh"
+echo "Imported. Scripts/make-app.sh now signs with it automatically (no trust step is needed for TCC)."
+echo "Permission grants then survive rebuilds because the app's designated requirement is the certificate, not the build hash."
