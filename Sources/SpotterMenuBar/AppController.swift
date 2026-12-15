@@ -46,10 +46,50 @@ final class AppController: NSObject, NSApplicationDelegate {
         render()
     }
 
+    private var lastProbe = Date.distantPast
+    private var probeInFlight = false
+
     private func pollPermission() {
-        let ok = Permissions.current().inputMonitoring
         permissionWindow?.refresh()
+        if model.isCapturing {
+            // A running process keeps its grant after revocation, so ask a fresh instance (every ~4 s).
+            if Date().timeIntervalSince(lastProbe) >= 4 {
+                freshProbe { [weak self] ok in self?.applyProbe(ok) }
+            }
+            return
+        }
+        let ok = Permissions.current().inputMonitoring
         if ok != model.permissionOK { send(.permissionChanged(ok)) }
+    }
+
+    private func applyProbe(_ granted: Bool) {
+        if granted != model.permissionOK { send(.permissionChanged(granted)) }
+    }
+
+    /// Launches a new instance of this app that reports its own permission state, then reads the answer.
+    private func freshProbe(_ done: @escaping (Bool) -> Void) {
+        guard !probeInFlight else { return }
+        probeInFlight = true
+        lastProbe = Date()
+        let out =
+            NSTemporaryDirectory() + "agent-spotter-probe-\(ProcessInfo.processInfo.processIdentifier).txt"
+        try? FileManager.default.removeItem(atPath: out)
+        let cfg = NSWorkspace.OpenConfiguration()
+        cfg.createsNewApplicationInstance = true
+        cfg.activates = false
+        cfg.addsToRecentItems = false
+        cfg.arguments = ["--probe-permission", out]
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) {
+            [weak self] _, error in
+            DispatchQueue.global().asyncAfter(deadline: .now() + 1.2) {
+                let text = try? String(contentsOfFile: out, encoding: .utf8)
+                DispatchQueue.main.async {
+                    self?.probeInFlight = false
+                    // Only a definite "denied" counts; if the probe failed, keep capturing and retry.
+                    if error == nil, let text { done(text == "granted") }
+                }
+            }
+        }
     }
 
     private func perform(_ fx: AppEffect) {
@@ -249,7 +289,19 @@ final class AppController: NSObject, NSApplicationDelegate {
         return m
     }
 
-    @objc private func startTapped() { send(.startRequested) }
+    @objc private func startTapped() {
+        if probeInFlight {
+            send(.startRequested)
+            return
+        }
+        // Re-check with a fresh process first: the in-process answer can be stale after a revocation.
+        freshProbe { [weak self] ok in
+            guard let self else { return }
+            if ok != self.model.permissionOK { self.send(.permissionChanged(ok)) }
+            self.send(.startRequested)
+        }
+    }
+
     @objc private func stopTapped() { send(.stopRequested) }
     @objc private func quitTapped() { send(.quitRequested) }
     @objc private func permissionsTapped() { showPermissionWindow() }
