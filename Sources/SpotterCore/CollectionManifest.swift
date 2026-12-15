@@ -1,0 +1,39 @@
+/// The exact list of per-event fields this tool collects.
+/// `spotter --manifest` prints it; tests fail if `EventRecord` and this list diverge.
+public enum CollectionManifest {
+    public struct Field: Equatable, Sendable {
+        public let name: String
+        public let description: String
+    }
+
+    public static let fields: [Field] = [
+        .init(name: "t", description: "Wall-clock time of the event (ms since epoch)"),
+        .init(name: "tap", description: "Event-tap point that observed the event"),
+        .init(
+            name: "type",
+            description: "Event type code (mouse move, click, key down/up, scroll); not which key"),
+        .init(name: "pid", description: "Source process ID of the event (0 = hardware)"),
+        .init(name: "state", description: "Event source state ID (context only)"),
+        .init(name: "ud", description: "Event source user data (context only)"),
+        .init(name: "tgtPid", description: "Target process ID of the event"),
+        .init(name: "flags", description: "Modifier-flag bitmask (shift/ctrl/opt/cmd state)"),
+        .init(name: "x", description: "Cursor X position"),
+        .init(name: "y", description: "Cursor Y position"),
+        .init(name: "kbType", description: "Keyboard hardware type code (not which key)"),
+        .init(name: "dx", description: "Mouse horizontal delta (mouse-move events)"),
+        .init(name: "dy", description: "Mouse vertical delta (mouse-move events)"),
+    ]
+
+    /// Things this tool never collects.
+    public static let neverCollected: [String] = [
+        "keycodes or characters typed", "screen contents", "clipboard", "network traffic",
+        "window titles or document contents",
+    ]
+
+    public static var text: String {
+        var out = "agent-spotter collects these per-event fields and nothing else:\n"
+        for f in fields { out += "  \(f.name): \(f.description)\n" }
+        out += "Never collected: " + neverCollected.joined(separator: "; ") + ".\n"
+        return out
+    }
+}
