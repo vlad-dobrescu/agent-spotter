@@ -61,14 +61,21 @@ struct Run: ParsableCommand {
                 return
             }
         }
+        let rules = RuleSet.builtIn()
+        func scan() -> EnvironmentReport {
+            EnvironmentAnalyzer.analyze(EnvironmentProbe.snapshot(rules: rules), rules: rules)
+        }
+        let envAtStart = scan()
         let session = try CaptureSession(rawExportURL: raw.map { URL(fileURLWithPath: $0) })
         try session.start()
         print("● CAPTURING (agent-spotter is observing input events). Ctrl-C to stop.")
 
         let finish = {
             let summary = session.stop()
-            print("\n" + summary.text, terminator: "")
-            if let json, let data = try? summary.jsonData() {
+            let report = SessionReport(
+                summary: summary, environmentAtStart: envAtStart, environmentAtEnd: scan())
+            print("\n" + report.text, terminator: "")
+            if let json, let data = try? report.jsonData() {
                 try? data.write(to: URL(fileURLWithPath: json))
             }
             Darwin.exit(0)
@@ -90,8 +97,28 @@ struct Report: ParsableCommand {
 }
 
 struct Env: ParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "One-shot environment scan.")
-    func run() throws { throw ValidationError("not implemented yet") }
+    static let configuration = CommandConfiguration(
+        abstract:
+            "One-shot environment scan: known agent and remote-control apps, VM, virtual input devices, event taps."
+    )
+
+    @Option(help: "Write the environment report as JSON to this path.")
+    var json: String?
+
+    @Option(help: "Use a custom rules file instead of the built-in list.")
+    var rules: String?
+
+    func run() throws {
+        let ruleSet: RuleSet
+        if let rules {
+            ruleSet = try RuleSet.load(from: Data(contentsOf: URL(fileURLWithPath: rules)))
+        } else {
+            ruleSet = RuleSet.builtIn()
+        }
+        let report = EnvironmentAnalyzer.analyze(EnvironmentProbe.snapshot(rules: ruleSet), rules: ruleSet)
+        print(report.text, terminator: "")
+        if let json { try report.jsonData().write(to: URL(fileURLWithPath: json)) }
+    }
 }
 
 struct Doctor: ParsableCommand {

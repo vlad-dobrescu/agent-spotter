@@ -50,7 +50,7 @@ public final class ProcessResolver {
     }
 
     /// Outermost enclosing `.app`, so `Claude.app/Contents/Helpers/app-cu-helper` resolves to Claude.app.
-    static func outermostApp(_ path: String) -> String? {
+    public static func outermostApp(_ path: String) -> String? {
         var parts: [String] = []
         for comp in (path as NSString).pathComponents {
             parts.append(comp)

@@ -153,3 +153,18 @@ private func snap(
         #expect(e[1].state == "activated enabled")
     }
 }
+
+@Suite struct SessionReportTests {
+    @Test func detectsSignalsThatAppearedMidSession() {
+        let early = EnvironmentAnalyzer.analyze(snap(), rules: rules)
+        let tapProc = ProcessEntry(
+            pid: 200, path: "/Applications/Remap.app/Contents/MacOS/Remap", name: "Remap")
+        let late = EnvironmentAnalyzer.analyze(
+            snap(
+                processes: [tapProc],
+                taps: [EventTapEntry(tappingPid: 200, location: 0, isActive: true, enabled: true)]),
+            rules: rules)
+        #expect(late.newSignals(since: early).map(\.id) == ["env.tap.active"])
+        #expect(late.newSignals(since: late).isEmpty)
+    }
+}

@@ -111,6 +111,11 @@ public struct EnvironmentReport: Codable, Equatable, Sendable {
     public var signals: [EnvironmentSignal]
     public var limitations: [String]
 
+    public init(signals: [EnvironmentSignal], limitations: [String]) {
+        self.signals = signals
+        self.limitations = limitations
+    }
+
     public func jsonData() throws -> Data {
         let e = JSONEncoder()
         e.outputFormatting = [.sortedKeys, .prettyPrinted]
@@ -132,5 +137,49 @@ public struct EnvironmentReport: Codable, Equatable, Sendable {
     private var limitationsText: String {
         "\nLimitations:\n" + limitations.map { "  - \($0)" }.joined(separator: "\n")
             + "\nThis is evidence, not a verdict.\n"
+    }
+}
+
+extension EnvironmentReport {
+    /// Signals present here but not in `earlier` (matched on id plus the process ID, when present).
+    public func newSignals(since earlier: EnvironmentReport) -> [EnvironmentSignal] {
+        func key(_ s: EnvironmentSignal) -> String {
+            s.id + "|" + (s.evidence["pid"] ?? s.evidence["pids"] ?? "")
+        }
+        let before = Set(earlier.signals.map(key))
+        return signals.filter { !before.contains(key($0)) }
+    }
+}
+
+/// Everything a capture session produces: aggregated source evidence plus environment scans taken at
+/// the start and end (an agent can be launched mid-session).
+public struct SessionReport: Codable, Equatable, Sendable {
+    public var summary: SessionSummary
+    public var environmentAtStart: EnvironmentReport
+    public var environmentAtEnd: EnvironmentReport
+
+    public init(
+        summary: SessionSummary, environmentAtStart: EnvironmentReport, environmentAtEnd: EnvironmentReport
+    ) {
+        self.summary = summary
+        self.environmentAtStart = environmentAtStart
+        self.environmentAtEnd = environmentAtEnd
+    }
+
+    public var text: String {
+        var out = summary.text
+        out += "\nEnvironment at end of session:\n" + environmentAtEnd.text
+        let fresh = environmentAtEnd.newSignals(since: environmentAtStart)
+        if !fresh.isEmpty {
+            out += "\nAppeared during the session:\n"
+            for s in fresh { out += "  - \(s.observation)\n" }
+        }
+        return out
+    }
+
+    public func jsonData() throws -> Data {
+        let e = JSONEncoder()
+        e.outputFormatting = [.sortedKeys, .prettyPrinted]
+        return try e.encode(self)
     }
 }
