@@ -18,6 +18,7 @@ public struct CaptureGap: Codable, Equatable, Sendable {
         case tapDisabled = "tap-disabled"
         case secureInput = "secure-input"
         case bufferOverflow = "buffer-overflow"
+        case permissionRevoked = "permission-revoked"
     }
     public enum Scope: String, Codable, Sendable { case all, keyboard }
 

@@ -109,7 +109,7 @@
         "started_at": { "type": "string" },
         "ended_at": { "type": "string" },
         "duration_ms": { "type": "integer", "minimum": 0 },
-        "reason": { "enum": ["tap-disabled", "secure-input", "buffer-overflow"] },
+        "reason": { "enum": ["tap-disabled", "secure-input", "buffer-overflow", "permission-revoked"] },
         "scope": { "enum": ["all", "keyboard"] },
         "note": { "type": "string" }
       }
