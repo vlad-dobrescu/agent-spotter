@@ -35,6 +35,11 @@ public final class CaptureSession: @unchecked Sendable {
         timer = t
     }
 
+    /// Records a gap from outside the tap (e.g. a revoked permission). Safe from any thread.
+    public func recordGap(_ gap: CaptureGap) {
+        queue.sync { builder.addGap(gap) }
+    }
+
     public func stop() -> SessionSummary {
         tap.stop()
         timer?.cancel()

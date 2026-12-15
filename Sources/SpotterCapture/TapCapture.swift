@@ -18,6 +18,7 @@ public final class TapCapture: @unchecked Sendable {
         var dropped = 0
         var lastEventT: Int64 = 0
         var droppedSince: Int64?
+        var secureSince: Int64?
     }
 
     private let state = OSAllocatedUnfairLock(initialState: State())
@@ -25,7 +26,6 @@ public final class TapCapture: @unchecked Sendable {
     private var thread: Thread?
     private var runLoop: CFRunLoop?
     private var port: CFMachPort?
-    private var secureSince: Int64?
 
     public init(capacity: Int = 500_000) { self.capacity = capacity }
 
@@ -132,19 +132,22 @@ public final class TapCapture: @unchecked Sendable {
     private func pollSecureInput() {
         let on = IsSecureEventInputEnabled()
         let now = Self.nowMs()
-        if on, secureSince == nil {
-            secureSince = now
-        } else if !on {
-            closeSecureGap()
+        state.withLock { s in
+            if on {
+                if s.secureSince == nil { s.secureSince = now }
+            } else if let since = s.secureSince {
+                s.secureSince = nil
+                s.gaps.append(CaptureGap(startT: since, endT: now, reason: .secureInput, scope: .keyboard))
+            }
         }
     }
 
     private func closeSecureGap() {
-        guard let since = secureSince else { return }
-        secureSince = nil
         let now = Self.nowMs()
-        state.withLock {
-            $0.gaps.append(CaptureGap(startT: since, endT: now, reason: .secureInput, scope: .keyboard))
+        state.withLock { s in
+            guard let since = s.secureSince else { return }
+            s.secureSince = nil
+            s.gaps.append(CaptureGap(startT: since, endT: now, reason: .secureInput, scope: .keyboard))
         }
     }
 

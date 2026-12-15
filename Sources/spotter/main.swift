@@ -67,27 +67,18 @@ struct Run: ParsableCommand {
                 return
             }
         }
-        let consentAt = Int64(Date().timeIntervalSince1970 * 1000)
-        let rules = RuleSet.builtIn()
-        func scan() -> EnvironmentReport {
-            EnvironmentAnalyzer.analyze(EnvironmentProbe.snapshot(rules: rules), rules: rules)
-        }
-        let envAtStart = scan()
-        let session = try CaptureSession(rawExportURL: raw.map { URL(fileURLWithPath: $0) })
-        try session.start()
+        let runner = try SessionRunner(rawExportURL: raw.map { URL(fileURLWithPath: $0) })
+        try runner.start()
         print("● CAPTURING (agent-spotter is observing input events). Ctrl-C to stop.")
 
         let finish = {
-            let summary = session.stop()
-            let report = SessionReport(
-                summary: summary, environmentAtStart: envAtStart, environmentAtEnd: scan())
+            let report = runner.stop()
             print("\n" + report.text, terminator: "")
             if let json, let data = try? report.jsonData() {
                 try? data.write(to: URL(fileURLWithPath: json))
             }
             if self.report != nil || markdown != nil {
-                let ctx = HostInfo.context(rulesetVersion: rules.version, consentAtMs: consentAt)
-                if let evidence = try? EvidenceReport.build(from: report, context: ctx) {
+                if let evidence = try? runner.evidence(report) {
                     if let path = self.report, let data = try? evidence.jsonData() {
                         try? data.write(to: URL(fileURLWithPath: path))
                     }
