@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    # Capture/integration tests need Input Monitoring, which CI runners cannot grant.
+    # CI therefore covers build, pure-logic unit tests (SpotterCore) and lint only.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Lint
+        run: swift format lint --strict --recursive Sources Tests Package.swift
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test
