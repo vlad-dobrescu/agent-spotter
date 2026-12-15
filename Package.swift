@@ -17,13 +17,22 @@ let package = Package(
         // Pure logic: event model, manifest, replay. No OS calls.
         .target(name: "SpotterCore"),
         // macOS adapters: event tap, permissions, process/environment probes.
-        .target(name: "SpotterCapture", dependencies: ["SpotterCore"]),
+        .target(
+            name: "SpotterCapture", dependencies: ["SpotterCore"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
         .executableTarget(
             name: "spotter",
             dependencies: [
                 "SpotterCore", "SpotterCapture",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
-            ]
+            ],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
+        // Dev/test tool: posts harmless synthetic input for integration tests.
+        .executableTarget(
+            name: "spotter-synth",
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(
             name: "SpotterCoreTests",
