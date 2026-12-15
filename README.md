@@ -52,7 +52,7 @@ false accusation hurts a real person. Read [RESPONSIBLE_USE.md](RESPONSIBLE_USE.
 
 ## Try it
 
-Needs Apple Silicon and a Swift 6 toolchain (Xcode or just the Command Line Tools). Targets macOS 14+; CI builds on
+Tested on Apple Silicon only; needs a Swift 6 toolchain (Xcode or just the Command Line Tools). Targets macOS 14+; CI builds on
 macOS 15 and all hands-on testing was on macOS 27.2.
 
 ```bash
@@ -60,7 +60,8 @@ git clone https://github.com/vlad-dobrescu/agent-spotter && cd agent-spotter
 swift build
 ```
 
-**1. Without Input Monitoring.** These do not read live input, so they need no special permission. Replay a recorded
+**1. Without Input Monitoring.** These do not read live input; `env` only lists device properties and never opens a
+device. Replay a recorded
 agent session, print what is collected, and scan the environment:
 
 ```bash
@@ -87,7 +88,7 @@ On macOS 27 the app may not appear in the Input Monitoring list by itself: click
 
 ## What it catches
 
-Each card is real output from a run on the author's Mac.
+Each card is real output from a run on the author's Mac, trimmed, with a few comments added.
 
 ### An AI agent drives an app
 The headline example above: input from Claude's computer-use helper is attributed to `Claude.app`, with the
@@ -147,7 +148,8 @@ proof of cheating. See [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md) and
 ## How well does it work?
 
 Honest status of this **v0.1 preview**: [VALIDATION.md](VALIDATION.md). In short, source attribution matched every
-synthetic mechanism we tried (56 automated checks) and a real computer-use agent. Real-person false-positive testing
+posting mechanism we tried, plus a real computer-use agent, with one exception: an input-rewriting tap fools it
+(see above, and `env` reports that tap). Real-person false-positive testing
 is **small**: two runs on one Mac (about 9 minutes, 19,000 events), with no events from other processes and no
 behavioral flags where that check existed. There is no false-positive rate yet.
 

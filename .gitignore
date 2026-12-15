@@ -26,3 +26,11 @@ dist/
 captures/
 *.local.jsonl
 .env
+
+# Private planning and agent files (local only)
+CLAUDE.md
+**/CLAUDE.md
+.claude/
+private/
+spike/
+agent-spotter-kickoff-prompt.md

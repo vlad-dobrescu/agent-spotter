@@ -88,5 +88,5 @@ If macOS hides the menu-bar item because the bar is full, make room or quit anot
 |---|---|
 | `spotter run` reports no events at all | Input Monitoring is not granted to the terminal. Run `spotter doctor` |
 | Everything is attributed to a gap, keyboard silent | An app holds Secure Event Input (a password field is focused). It hides keyboard events from every observer |
-| `permission` shows granted but nothing is captured after a rebuild | The identity changed. Re-add the app in Input Monitoring |
+| The Input Monitoring switch looks on but the app says denied, or nothing is captured, after a rebuild | The app's identity changed, so the old entry no longer applies. Remove it and re-add the app with **+** |
 | Report says an **unresolved** process | The process exited before it could be identified. The event is still counted |

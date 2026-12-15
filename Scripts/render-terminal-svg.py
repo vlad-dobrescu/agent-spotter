@@ -9,7 +9,7 @@ src, out, title = sys.argv[1], sys.argv[2], sys.argv[3]
 lines = [re.sub(r"/Users/[^/\s]+/", "~/", l.rstrip("\n")) for l in open(src, encoding="utf-8")]
 CH, LH, PAD, BAR = 8.4, 20, 22, 38
 cols = max(len(l) for l in lines)
-w, h = int(cols * CH + PAD * 2), int(len(lines) * LH + PAD * 2 + BAR)
+w, h = int(cols * CH + PAD * 2 + 8), int(len(lines) * LH + PAD * 2 + BAR)
 
 def colour(line):
     s = line.lstrip()
