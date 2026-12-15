@@ -31,4 +31,9 @@ PLIST
 codesign --force --sign "$IDENTITY" --identifier "$BUNDLE_ID" "$APP"
 codesign --verify --strict "$APP"
 echo "built $APP (identity: $IDENTITY)"
+if [[ "$1" == "--install" ]]; then
+  # A normal location makes the "+" picker in Input Monitoring easy to use.
+  mkdir -p ~/Applications && rm -rf ~/Applications/agent-spotter.app && cp -R "$APP" ~/Applications/
+  echo "installed ~/Applications/agent-spotter.app (launch with: open -n ~/Applications/agent-spotter.app)"
+fi
 codesign -dr - "$APP" 2>&1 | sed 's/^/  /'

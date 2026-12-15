@@ -18,6 +18,9 @@ final class AppController: NSObject, NSApplicationDelegate {
     // MARK: lifecycle
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSLog(
+            "agent-spotter launch: inputMonitoring=%d accessibility=%d",
+            Permissions.current().inputMonitoring, Permissions.current().accessibility)
         render()
         let t = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in self?.pollPermission() }
         RunLoop.main.add(t, forMode: .common)  // keeps polling while a modal dialog is up

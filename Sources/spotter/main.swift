@@ -155,9 +155,10 @@ struct Doctor: ParsableCommand {
         let p = Permissions.current()
         print("Input Monitoring (needed for capture): \(p.inputMonitoring ? "granted" : "missing")")
         print("Accessibility (optional): \(p.accessibility ? "granted" : "not granted")")
-        let ok = TapCapture.canCreateTap()
-        print("Event tap self-test: \(ok ? "ok" : "FAILED (cannot create tap)")")
-        if !ok { throw ExitCode.failure }
+        if !p.inputMonitoring {
+            print("Capture will not receive events until Input Monitoring is granted to this terminal app.")
+            throw ExitCode.failure
+        }
     }
 }
 

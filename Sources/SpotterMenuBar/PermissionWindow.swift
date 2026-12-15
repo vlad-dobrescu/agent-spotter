@@ -1,5 +1,6 @@
 import AppKit
 import CoreGraphics
+import IOKit.hid
 import SpotterCapture
 import SpotterCore
 
@@ -45,13 +46,16 @@ final class PermissionWindow: NSObject {
         bodyLabel.stringValue =
             im.granted
             ? "Input Monitoring is granted. You can close this window and start a capture from the menu bar."
-            : "\(im.why)\n\n1. Click “Open Input Monitoring settings”.\n2. Turn on agent-spotter in the list (use + if it is missing).\n3. This window updates by itself. If it does not, click “Relaunch agent-spotter”."
+            : "\(im.why)\n\n1. Click “Open Input Monitoring settings”.\n2. Turn on agent-spotter in the list. If it is missing, click + under the list and choose agent-spotter from your Home > Applications folder.\n3. This window updates by itself. If it does not, click “Relaunch agent-spotter”."
         bodyLabel.preferredMaxLayoutWidth = 420
     }
 
     @objc private func openSettings() {
         // Adds the app to the Input Monitoring list and shows the system prompt once.
         _ = CGRequestListenEventAccess()
+        _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)
+        // Also attempt a real tap: this is what makes macOS list the app under Input Monitoring.
+        _ = TapCapture.canCreateTap()
         let item = PermissionGuide.items(inputMonitoring: false, accessibility: false)[0]
         if let url = URL(string: item.settingsURL) { NSWorkspace.shared.open(url) }
     }
