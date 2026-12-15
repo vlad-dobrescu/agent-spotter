@@ -1,0 +1,31 @@
+# Local-only kickoff prompt
+agent-spotter-kickoff-prompt.md
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Swift / SwiftPM / Xcode
+.build/
+.swiftpm/
+Packages/
+DerivedData/
+xcuserdata/
+*.xcodeproj/project.xcworkspace/
+*.xcuserstate
+*.xcarchive
+*.dSYM/
+*.o
+*.dylib
+
+# Build outputs and local data
+dist/
+*.dmg
+*.pkg
+captures/
+*.local.jsonl
+.env
