@@ -34,6 +34,5 @@ captures/
 CLAUDE.md
 **/CLAUDE.md
 .claude/
-MASTER.md
-docs/
+private/
 spike/
