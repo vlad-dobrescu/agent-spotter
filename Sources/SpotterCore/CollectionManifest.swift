@@ -24,6 +24,12 @@ public enum CollectionManifest {
         .init(name: "dy", description: "Mouse vertical delta (mouse-move events)"),
     ]
 
+    /// Per-process fields resolved for NON-hardware source PIDs and their targets (not per event).
+    public static let processFields: [String] = [
+        "pid", "parent pid", "executable path", "enclosing .app path", "bundle id", "app name",
+        "code-signing team id",
+    ]
+
     /// Things this tool never collects.
     public static let neverCollected: [String] = [
         "keycodes or characters typed", "screen contents", "clipboard", "network traffic",
@@ -33,6 +39,8 @@ public enum CollectionManifest {
     public static var text: String {
         var out = "agent-spotter collects these per-event fields and nothing else:\n"
         for f in fields { out += "  \(f.name): \(f.description)\n" }
+        out += "For processes that post events (non-zero source PID) and their targets it also resolves: "
+        out += processFields.joined(separator: ", ") + ".\n"
         out += "Never collected: " + neverCollected.joined(separator: "; ") + ".\n"
         return out
     }
