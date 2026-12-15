@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" role="img" aria-label="agent-spotter logo: an eye with a crosshair pupil">
+<title>agent-spotter</title>
+<rect width="200" height="200" rx="40" fill="#0d1117"/>
+<path d="M24 100 Q100 28 176 100 Q100 172 24 100 Z" fill="none" stroke="#7ee787" stroke-width="8" stroke-linejoin="round"/>
+<circle cx="100" cy="100" r="30" fill="none" stroke="#f2f2f2" stroke-width="7"/>
+<path d="M100 56 V76 M100 124 V144 M56 100 H76 M124 100 H144" stroke="#f2f2f2" stroke-width="7" stroke-linecap="round"/>
+<circle cx="100" cy="100" r="6" fill="#ff7b72"/>
+</svg>

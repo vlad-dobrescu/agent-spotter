@@ -1,0 +1,9 @@
+$ osascript -e 'tell application "System Events" to key code 105'   # while spotter run is capturing
+…
+[synthetic-attributed] System Events (pid 56731), 2 events
+  bundle: com.apple.systemevents
+  path: /System/Library/CoreServices/System Events.app
+  parent pid: 1
+  note: relay tool; the original caller is not visible
+  events: key-down=1, key-up=1
+  into: Claude x2

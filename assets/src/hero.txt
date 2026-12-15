@@ -1,0 +1,20 @@
+$ spotter run --consent --duration 40
+● CAPTURING (agent-spotter is observing input events). Ctrl-C to stop.
+…
+Session: 189 events observed
+  hardware-consistent (source PID 0): 0
+  from other processes (non-zero source PID): 189
+
+[synthetic-attributed] Claude (pid 56599), 189 events
+  bundle: com.anthropic.claudefordesktop
+  path: /Applications/Claude.app
+  team: Q6L2SF6YDW
+  parent pid: 40528
+  events: key-down=92, key-up=92, left-down=2, left-up=2, mouse-move=1
+  into: TextEdit x189
+
+Behavioral flags (supporting evidence only; they do not change the source classification):
+  [moderate] pid 56599: Sustained run of keystrokes faster than a person types (intervalBelowMs=35, longestRun=90)
+  [weak] pid 56599: Sustained run of keys released almost instantly after being pressed (holdBelowMs=25, longestRun=54)
+  [weak] pid 56599: Key-press rate above what people sustain (keysInWindow=70, windowMs=1000)
+

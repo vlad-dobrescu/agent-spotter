@@ -1,0 +1,10 @@
+$ spotter env      # a process holds an ACTIVE tap that rewrites input
+[moderate] spotter-synth has an active event tap (can modify or drop input events)
+    location: hid
+    pid: 56738
+…
+$ spotter run      # its typing looks like hardware (PID 0), but:
+Behavioral flags (supporting evidence only; they do not change the source classification):
+  [moderate] hardware-consistent: Sustained run of keystrokes faster than a person types (intervalBelowMs=35, longestRun=37)
+  [weak] hardware-consistent: Sustained run of keys released almost instantly after being pressed (holdBelowMs=25, longestRun=39)
+  [weak] hardware-consistent: Key-press rate above what people sustain (keysInWindow=38, windowMs=1000)
