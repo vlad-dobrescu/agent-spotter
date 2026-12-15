@@ -29,3 +29,11 @@ dist/
 captures/
 *.local.jsonl
 .env
+
+# Private planning and agent files (kept local only)
+CLAUDE.md
+**/CLAUDE.md
+.claude/
+MASTER.md
+docs/
+spike/
