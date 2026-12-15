@@ -10,7 +10,7 @@ OUT=.build/integration
 rm -rf $OUT && mkdir -p $OUT
 : > $OUT/synth.log
 
-$B/spotter run --consent --duration 40 --json $OUT/summary.json --raw $OUT/raw.jsonl > $OUT/spotter.out 2>&1 &
+$B/spotter run --consent --duration 70 --json $OUT/summary.json --raw $OUT/raw.jsonl > $OUT/spotter.out 2>&1 &
 SP=$!
 sleep 2
 
@@ -28,5 +28,12 @@ s pid --target $FINDER --label "postToPid"
 s osascript --label "osascript"
 s secure --label "secure-input"
 
+# Active-tap rewriter: `run` is blind to it (events look like hardware), `env` must report the tap.
+$B/spotter-synth rewrite --seconds 8 --label "rewrite" >> $OUT/synth.log &
+RW=$!
+sleep 3
+$B/spotter env --json $OUT/env.json > $OUT/env.out
+wait $RW
+
 wait $SP || true
-python3 Scripts/check_integration.py $OUT/synth.log $OUT/summary.json
+python3 Scripts/check_integration.py $OUT/synth.log $OUT/summary.json $OUT/env.json

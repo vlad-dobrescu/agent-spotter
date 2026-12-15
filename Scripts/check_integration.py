@@ -2,7 +2,8 @@
 import json, sys
 
 synth = [json.loads(l) for l in open(sys.argv[1]) if '"synth"' in l]
-summary = json.load(open(sys.argv[2]))
+summary = json.load(open(sys.argv[2]))["summary"]
+env = json.load(open(sys.argv[3]))
 by_pid = {s["pid"]: s for s in summary["sources"]}
 failures = []
 
@@ -25,6 +26,13 @@ for s in synth:
         check(bool(gaps) and all(g["scope"] == "keyboard" for g in gaps), f"{label}: reported as a keyboard gap")
         seen = by_pid.get(pid, {}).get("typeCounts", {}).get("key-down", 0)
         print(f"INFO {label}: synthetic key-down events visible during secure input: {seen}")
+        continue
+    if label.startswith("rewrite"):
+        taps = [x for x in env["signals"] if x["id"] == "env.tap.active" and x["evidence"].get("pid") == str(pid)]
+        check(bool(taps), f"{label}: env reports the active tap")
+        sent = next((json.loads(l)["sent"] for l in open(sys.argv[1]) if '"sent"' in l and '"rewriterPid"' in l), None)
+        seen = by_pid.get(pid, {}).get("count", 0)
+        check(sent is not None and seen < sent * 0.5, f"{label}: events mostly look like hardware (sent={sent}, still attributed={seen}), the documented blind spot")
         continue
     src = by_pid.get(pid)
     check(src is not None, f"{label}: source found")

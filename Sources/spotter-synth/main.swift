@@ -113,6 +113,42 @@ case "flood":
         usleep(UInt32(1_000_000 / rate))
     }
     print("{\"sent\":\(sent)}")
+case "rewrite":
+    // Test fixture for tap-list detection: an ACTIVE tap that rewrites its own events' source PID
+    // to 0, so they look like hardware input. `spotter env` must report the tap; `spotter run`
+    // cannot see through it (a documented limitation).
+    let seconds = Double(opt("--seconds") ?? "8") ?? 8
+    let me = Int64(getpid())
+    let rewriter: CGEventTapCallBack = { _, type, e, _ in
+        if e.getIntegerValueField(.eventSourceUnixProcessID) == Int64(getpid()) {
+            e.setIntegerValueField(.eventSourceUnixProcessID, value: 0)
+            e.setIntegerValueField(.eventSourceStateID, value: 1)
+        }
+        return Unmanaged.passUnretained(e)
+    }
+    var mask: CGEventMask = 0
+    for t in [CGEventType.keyDown, .keyUp, .mouseMoved] { mask |= (1 << CGEventMask(t.rawValue)) }
+    guard
+        let port = CGEvent.tapCreate(
+            tap: .cghidEventTap, place: .headInsertEventTap, options: .defaultTap,
+            eventsOfInterest: mask, callback: rewriter, userInfo: nil)
+    else {
+        print("{\"error\":\"could not create active tap\"}")
+        exit(1)
+    }
+    CFRunLoopAddSource(CFRunLoopGetCurrent(), CFMachPortCreateRunLoopSource(nil, port, 0), .commonModes)
+    CGEvent.tapEnable(tap: port, enable: true)
+    var sent = 0
+    let timer = Timer(timeInterval: 1.0, repeats: true) { _ in
+        for e in testEvents(source("hid")) {
+            e.post(tap: .cghidEventTap)
+            sent += 1
+            usleep(40_000)
+        }
+    }
+    RunLoop.current.add(timer, forMode: .common)
+    RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    print("{\"sent\":\(sent),\"rewriterPid\":\(me)}")
 case "secure":
     // Hold Secure Event Input and post keys: shows whether keyboard capture goes blind.
     EnableSecureEventInput()
