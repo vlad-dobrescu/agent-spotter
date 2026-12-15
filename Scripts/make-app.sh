@@ -12,6 +12,7 @@ elif security find-identity -p codesigning 2>/dev/null | grep -q '"agent-spotter
 else IDENTITY="-"; fi
 
 swift build -c release --product SpotterMenuBar >/dev/null
+VERSION=$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' Sources/SpotterCore/Report/ReportBuilder.swift)
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp .build/release/SpotterMenuBar "$APP/Contents/MacOS/agent-spotter"
@@ -24,7 +25,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>agent-spotter</string>
   <key>CFBundleExecutable</key><string>agent-spotter</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.0.1</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
