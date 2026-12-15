@@ -1,0 +1,22 @@
+name: Agent capture
+description: Share a report from an agent we have not tested
+labels: [capture]
+body:
+  - type: input
+    id: agent
+    attributes: {label: "Agent and version (e.g. product name, open-source clone)"}
+    validations: {required: true}
+  - type: textarea
+    id: task
+    attributes: {label: "What the agent did, and on which app"}
+    validations: {required: true}
+  - type: textarea
+    id: report
+    attributes:
+      label: Report JSON from `spotter run --report`
+      description: Only the report JSON. Never `--raw` output or screenshots of your desktop.
+    validations: {required: true}
+  - type: input
+    id: env
+    attributes: {label: "macOS version and Mac model"}
+    validations: {required: true}

@@ -1,0 +1,21 @@
+name: False positive
+description: A normal person using the computer was flagged
+labels: [false-positive]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: "What was flagged (signal ids and strengths)?"}
+    validations: {required: true}
+  - type: textarea
+    id: setup
+    attributes: {label: "What was in use? (external keyboard or mouse, KVM, Universal Control, remote desktop, accessibility tool, remapper, macro, input method)"}
+    validations: {required: true}
+  - type: textarea
+    id: report
+    attributes:
+      label: The report JSON (spotter run --report)
+      description: Only the report, never raw events.
+  - type: input
+    id: env
+    attributes: {label: "macOS version and Mac model"}
+    validations: {required: true}

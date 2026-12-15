@@ -1,0 +1,22 @@
+name: New app rule
+description: Add or verify a known agent / remote-control app
+labels: [rule]
+body:
+  - type: input
+    id: app
+    attributes: {label: "App name"}
+    validations: {required: true}
+  - type: input
+    id: bundle
+    attributes: {label: "Bundle ID"}
+    validations: {required: true}
+  - type: input
+    id: team
+    attributes: {label: "Code-signing team ID (if known)"}
+  - type: textarea
+    id: observed
+    attributes: {label: "How did you observe it? (did it drive input, what spotter showed)"}
+    validations: {required: true}
+  - type: textarea
+    id: benign
+    attributes: {label: "Innocent reasons this app could be running"}

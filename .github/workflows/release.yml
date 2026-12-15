@@ -1,0 +1,42 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag matches version
+        run: |
+          V=$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' Sources/SpotterCore/Report/ReportBuilder.swift)
+          test "v$V" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != version v$V"; exit 1; }
+      - name: Test
+        run: swift test
+      - name: Build CLI
+        run: |
+          swift build -c release --product spotter
+          mkdir -p dist
+          cp .build/release/spotter dist/spotter
+      - name: Build app (ad-hoc signed)
+        run: |
+          Scripts/make-app.sh
+          ditto -c -k --keepParent .build/agent-spotter.app dist/agent-spotter-app.zip
+      - name: Package and checksum
+        run: |
+          cd dist
+          tar -czf spotter-${GITHUB_REF_NAME}-macos-arm64.tar.gz spotter
+          rm spotter
+          mv agent-spotter-app.zip agent-spotter-${GITHUB_REF_NAME}-macos-arm64.zip
+          shasum -a 256 * > SHA256SUMS
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* --draft --prerelease \
+            --title "${GITHUB_REF_NAME} (preview)" \
+            --notes "Preview. Ad-hoc signed and not notarised: build from source for the main path (see README). Tested on macOS 27.2, Apple Silicon only. See VALIDATION.md."
