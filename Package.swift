@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "SpotterCore", targets: ["SpotterCore"]),
+        .executable(name: "SpotterMenuBar", targets: ["SpotterMenuBar"]),
         .library(name: "SpotterCapture", targets: ["SpotterCapture"]),
         .executable(name: "spotter", targets: ["spotter"]),
     ],
@@ -27,6 +28,12 @@ let package = Package(
                 "SpotterCore", "SpotterCapture",
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ],
+            swiftSettings: [.swiftLanguageMode(.v5)]
+        ),
+        // Menu-bar app. Assemble the .app with Scripts/make-app.sh.
+        .executableTarget(
+            name: "SpotterMenuBar",
+            dependencies: ["SpotterCore", "SpotterCapture"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         // Dev/test tool: posts harmless synthetic input for integration tests.
