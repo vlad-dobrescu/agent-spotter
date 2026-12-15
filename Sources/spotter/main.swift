@@ -24,8 +24,62 @@ struct Spotter: ParsableCommand {
 }
 
 struct Run: ParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Start a consent-gated capture session.")
-    func run() throws { throw ValidationError("not implemented yet") }
+    static let configuration = CommandConfiguration(
+        abstract: "Start a consent-gated capture session and print aggregated evidence at the end.")
+
+    @Flag(help: "Give consent non-interactively (otherwise you are asked).")
+    var consent = false
+
+    @Option(help: "Stop after this many seconds (default: run until Ctrl-C).")
+    var duration: Double?
+
+    @Option(help: "Also write the session summary as JSON to this path.")
+    var json: String?
+
+    @Option(help: "Opt in to raw event export (JSONL, no keycodes) to this path.")
+    var raw: String?
+
+    func run() throws {
+        let p = Permissions.current()
+        guard p.inputMonitoring else {
+            throw ValidationError(
+                "Input Monitoring is not granted. Grant it to your terminal in System Settings > Privacy & Security, then re-run `spotter doctor`."
+            )
+        }
+        print(
+            """
+            agent-spotter will observe mouse and keyboard events on this Mac to see which process posted them.
+            It never records which keys you press. Run `spotter --manifest` for the exact fields.
+            Data stays on this machine. Press Ctrl-C to stop.
+            """)
+        if !consent {
+            print("Start capture? [y/N] ", terminator: "")
+            guard let a = readLine(), a.lowercased().hasPrefix("y") else {
+                print("Not started.")
+                return
+            }
+        }
+        let session = try CaptureSession(rawExportURL: raw.map { URL(fileURLWithPath: $0) })
+        try session.start()
+        print("● CAPTURING (agent-spotter is observing input events). Ctrl-C to stop.")
+
+        let finish = {
+            let summary = session.stop()
+            print("\n" + summary.text, terminator: "")
+            if let json, let data = try? summary.jsonData() {
+                try? data.write(to: URL(fileURLWithPath: json))
+            }
+            Darwin.exit(0)
+        }
+        signal(SIGINT, SIG_IGN)
+        let sig = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
+        sig.setEventHandler(handler: finish)
+        sig.resume()
+        if let duration {
+            DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: finish)
+        }
+        dispatchMain()
+    }
 }
 
 struct Report: ParsableCommand {
@@ -44,18 +98,21 @@ struct Doctor: ParsableCommand {
         let p = Permissions.current()
         print("Input Monitoring (needed for capture): \(p.inputMonitoring ? "granted" : "missing")")
         print("Accessibility (optional): \(p.accessibility ? "granted" : "not granted")")
+        let ok = TapCapture.canCreateTap()
+        print("Event tap self-test: \(ok ? "ok" : "FAILED (cannot create tap)")")
+        if !ok { throw ExitCode.failure }
     }
 }
 
 struct Replay: ParsableCommand {
-    static let configuration = CommandConfiguration(abstract: "Summarize a recorded JSONL event file.")
+    static let configuration = CommandConfiguration(
+        abstract: "Summarize a recorded JSONL event file offline (processes cannot be resolved offline).")
     @Argument(help: "Path to a JSONL event file.") var path: String
 
     func run() throws {
-        let events = try JSONL.read(from: URL(fileURLWithPath: path))
-        let nonZero = events.filter { $0.pid != 0 }
-        print("\(events.count) events, \(nonZero.count) with a non-zero source PID")
-        for pid in Set(nonZero.map(\.pid)).sorted() { print("  source pid \(pid)") }
+        var builder = SummaryBuilder()
+        for e in try JSONL.read(from: URL(fileURLWithPath: path)) { builder.add(e) }
+        print(builder.build().text, terminator: "")
     }
 }
 
